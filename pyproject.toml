@@ -7,7 +7,7 @@ name = "magic_mirrors"
 version = "0.1.0"
 description = "Monitoring luster MAGIC-II na kadrach z webcamu"
 requires-python = ">=3.9"
-dependencies = ["numpy", "opencv-python-headless", "scipy", "pandas", "scikit-learn", "pyyaml", "pyarrow"]
+dependencies = ["numpy", "opencv-python-headless", "scipy", "pandas", "scikit-learn", "pyyaml", "pyarrow", "h5py"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
