@@ -1,0 +1,50 @@
+# Konfiguracja dla scripts/08_train_test.py (train = kadry normalne, test = szukanie anomalii)
+# Kopia tego pliku jest zapisywana obok wyników jako config_used.yaml.
+site:                                      # położenie teleskopu: do pozycji Słońca
+  lat: 28.7616
+  lon: -17.8908
+
+frame:
+  width: 830
+  height: 480                              # kadry o innym rozmiarze są odrzucane
+  filename_regex: '(\d{8})_(\d{4})'        # YYYYMMDD_HHMM (UTC) w nazwie pliku
+  reference_frame: /home/pgliwny/Praca/cv_projects/input/ref_img/20240501_1500_la.jpg
+                                           # wzorzec do wykrywania przesunięcia kamery
+
+geometry:
+  inset: 0.15                              # margines maski lustra (ułamek boku)
+
+qc:                                        # selekcja kadrów, wspólna dla train i test
+  min_sun_alt_deg: 15.0
+  max_shift_px: 1.5
+  min_ridge_sharpness: 40.0
+  max_dark_channel: 110.0
+  min_grid_contrast: 2.0
+  max_clear_cloud_frac: 0.02               # powyżej => kadr "cloudy"
+  rois:                                    # [x0, y0, x1, y1]
+    ridge: [[150, 155, 210, 185], [690, 175, 725, 205]]
+    terrain: [620, 220, 800, 300]
+    sky: [[45, 50, 240, 140], [600, 20, 820, 150]]
+    static: [[20, 150, 300, 330], [600, 150, 820, 300]]
+
+features: [median, cov, iqr_norm, laplacian_std, edge_density, br_ratio]   # br_ratio obowiązkowe
+
+baseline:
+  max_sep_deg: 6.0                         # max różnica położenia Słońca kadr - referencja
+  lookback_days: 45                        # musi sięgać od NAJPÓŹNIEJSZEGO kadru test do początku train
+  gap_days: 1                              # ważne tylko dla kadrów train (kalibracja)
+  min_refs: 10                             # mniej referencji => kadr pominięty
+  same_sky_class: true                     # false => oceniane też kadry zachmurzone, ale gorszy wzorzec
+  zone_br_threshold: 1.15
+  ref_until: null                          # ignorowane: skrypt ustawia ostatni dzień train
+
+split:
+  cal_fraction: 0.3                        # najnowsze 30% ważnych kadrów train -> kalibracja progu,
+                                           # reszta -> fit (kowariancja dla wariantu mahalanobis)
+
+scoring:
+  sat_frac_veto: 0.05                      # lustro z >5% prześwietlonych pikseli nie jest oceniane
+  persistence_k: 2                         # alarm = powyżej progu w k z n kolejnych kadrów
+  persistence_n: 3
+  persistence_max_gap_min: 40              # dłuższa przerwa między kadrami zeruje okno
+  threshold_percentile: 99.8               # próg = ten percentyl wyniku na kalibracji (train)

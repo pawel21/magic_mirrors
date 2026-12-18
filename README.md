@@ -2,6 +2,8 @@
 
 Monitoring 249 luster MAGIC-II na kadrach z webcamu (830x480, pozycja parkingowa).
 
+Opis działania pipeline'u (po angielsku): [pipeline_description.md](pipeline_description.md).
+
 ## Instalacja
 
     python -m pip install -e .
